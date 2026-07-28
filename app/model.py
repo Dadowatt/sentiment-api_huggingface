@@ -11,14 +11,13 @@ HF_TOKEN = os.getenv("HF_TOKEN")
 # Modèle de sentiment
 # ==========================
 
-SENTIMENT_MODEL = "cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual"
-SENTIMENT_REVISION = "82107f4ccba672c9ab1eee538e727e462cad21de"
-
+SENTIMENT_MODEL = "clapAI/roberta-base-multilingual-sentiment"
+SENTIMENT_REVISION = "5986405bd6f2fbaf98b2a5568fdbc02d74546694"
 sentiment_classifier = pipeline(
     "sentiment-analysis",
     model=SENTIMENT_MODEL,
     revision=SENTIMENT_REVISION,
-    token=HF_TOKEN
+    token=HF_TOKEN,
 )
 
 
