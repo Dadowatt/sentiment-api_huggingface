@@ -1,77 +1,46 @@
-# Évaluation des modèles d'analyse de sentiment
+# Évaluation des modèles d'analyse d'avis e-commerce
 
 ## Contexte
 
-L'objectif est de sélectionner un modèle de classification de sentiment
-pour une API d'analyse automatique d'avis e-commerce.
+L'objectif est de sélectionner des modèles capables d'analyser automatiquement
+des avis clients pour une plateforme e-commerce.
+
+Le système doit :
+- analyser le sentiment d'un avis (Positif, Neutre, Négatif) ;
+- détecter automatiquement les situations urgentes (litiges, plaintes, demandes critiques).
 
 Critères de sélection :
 - adaptation au français ;
+- support éventuel de l'anglais ;
 - taille du modèle ;
 - licence compatible avec un usage commercial ;
-- capacité de classification sentiment ;
+- qualité de classification ;
 - facilité d'intégration dans une API FastAPI.
 
 ---
 
-# Modèle candidat 1 : tabularisai/multilingual-sentiment-analysis
+# 1. Évaluation des modèles de sentiment
 
-## Informations générales
-
-- Nom Hugging Face : tabularisai/multilingual-sentiment-analysis
-- Lien : https://huggingface.co/tabularisai/multilingual-sentiment-analysis
-- Tâche : Text Classification - Sentiment Analysis
-- Modèle de base : distilbert/distilbert-base-multilingual-cased
-
-## Caractéristiques techniques
-
-- Taille :541 MB 
-- Nombre de paramètres: 0.1B paramètres
-- Type Tensor : F32
-- Langues supportées : Multilingue dont français
-- Nombre de classes : 5 
-- Classes: Very Negative, Negative, Neutral, Positive, Very Positive
-
-## Licence
-
-- Licence : CC-BY-NC-4.0
-
-## Analyse
-
-Points positifs :
-- Supporte plusieurs langues dont le français.
-- Adapté à l'analyse de commentaires clients.
-- Taille raisonnable pour une API.
-
-Points négatifs :
-- La licence CC-BY-NC-4.0 interdit l'utilisation commerciale.
-- Les sorties utilisent 5 classes alors que le projet demande 3 classes.
-
-## Décision
-
-Modèle non retenu à cause de sa licence incompatible avec un usage commercial.
-
----
-
-# Modèle candidat 2 : ac0hik/Sentiment_Analysis_French
+## Modèle candidat 1 : ac0hik/Sentiment_Analysis_French
 
 ## Informations générales
 
 - Nom Hugging Face : ac0hik/Sentiment_Analysis_French
 - Lien : https://huggingface.co/ac0hik/Sentiment_Analysis_French
-- Tâche : Classification de sentiment en français.
-- Modèle de base : camembert-base
+- Tâche : Classification de sentiment
+- Architecture : CamemBERT
 
 ## Caractéristiques techniques
 
+- Taille : environ 443 MB
+- Nombre de paramètres : environ 0.1B
+- Langue : Français
+- Nombre de classes : 3
 
-- Taille : 443 MB 
-- Nombre de paramètres : 0.1B paramètres 
-- Type Tensor : F32 
-- Langue : Français 
-- Nombre de classes : 3 
-- Classes : Positive, Negative, Neutral 
-- Accuracy : 0.7654 
+Classes retournées :
+- Positive
+- Negative
+- Neutral
 
 ## Licence
 
@@ -80,14 +49,120 @@ Modèle non retenu à cause de sa licence incompatible avec un usage commercial.
 ## Analyse
 
 Points positifs :
-- Spécialisé pour la langue française.
+- Modèle spécialisé pour le français.
 - Les classes correspondent directement au besoin du projet.
-- Licence MIT compatible avec un usage commercial.
-- Taille adaptée à un micro-service.
+- Taille adaptée pour un micro-service FastAPI.
+- Licence compatible avec un usage commercial.
 
 Points négatifs :
-- Limité au français.
+- Limité aux textes français.
+- Moins adapté si la plateforme reçoit des avis en anglais.
 
 ## Décision
 
-Modèle retenu pour l'API FastAPI.
+Modèle non retenu car le projet nécessite une solution plus flexible
+pouvant gérer plusieurs langues.
+
+
+---
+
+# Modèle candidat 2 : cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual
+
+## Informations générales
+
+- Nom Hugging Face :
+  cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual
+
+- Lien :
+  https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual
+
+- Tâche :
+  Classification de sentiment multilingue
+
+- Architecture :
+  XLM-RoBERTa
+
+## Caractéristiques techniques
+
+- Taille : 1.13GB
+- Nombre de paramètres :0.3B
+- Langues :
+  Multilingue dont français et anglais
+
+Classes retournées :
+- Positive
+- Neutral
+- Negative
+
+## Licence
+
+- Licence : Apache-2.0
+
+## Analyse
+
+Points positifs :
+- Supporte plusieurs langues dont le français et l'anglais.
+- Adapté aux textes courts comme les commentaires clients.
+- Licence compatible avec un usage commercial.
+- Bon compromis entre taille et performance.
+
+Points négatifs :
+- Plus lourd qu'un modèle spécialisé uniquement français.
+
+## Décision
+
+Modèle retenu pour l'analyse de sentiment dans l'API FastAPI.
+
+---
+
+# 2. Modèle utilisé pour la détection d'urgence
+
+## Modèle : MoritzLaurer/mDeBERTa-v3-base-mnli-xnli
+
+## Informations générales
+
+- Nom Hugging Face :
+  MoritzLaurer/mDeBERTa-v3-base-mnli-xnli
+
+- Lien :
+  https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-mnli-xnli
+
+- Tâche :
+  Zero-Shot Classification
+
+- Architecture :
+  mDeBERTa-v3
+
+## Caractéristiques techniques
+
+- Taille : environ 700-900 MB
+- Langues supportées :
+  Multilingue dont français et anglais
+
+## Fonctionnement
+
+Contrairement à un modèle de classification classique,
+ce modèle permet de définir les catégories au moment de l'utilisation.
+
+Dans ce projet, il est utilisé pour déterminer si un avis correspond
+à une situation urgente.
+
+Catégorie utilisée :
+
+- urgent
+
+Exemple :
+
+Texte :
+"Je veux un remboursement immédiat sinon je porte plainte."
+
+Résultat :
+
+- urgent : 99 %
+
+Le score obtenu permet de déterminer la valeur du champ :
+
+```json
+{
+  "is_urgent": true
+}

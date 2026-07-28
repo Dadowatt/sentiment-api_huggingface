@@ -2,36 +2,35 @@
 
 ## Description
 
-Cette API permet d'analyser automatiquement des avis clients provenant d'une plateforme e-commerce.
+Cette API FastAPI permet d'analyser automatiquement des avis clients provenant d'une plateforme e-commerce.
 
-Elle réalise deux analyses principales :
+Elle réalise deux analyses :
 
-- **Classification du sentiment** :
-  - positif
-  - négatif
-  - neutre
+- **Analyse du sentiment**
+  - positive
+  - neutral
+  - negative
 
-- **Détection des avis urgents** :
-  - fraude
-  - arnaque
-  - plainte
-  - litige
+- **Détection d'urgence**
+  - identification automatique des avis nécessitant une intervention rapide.
 
-Le service utilise un modèle de Machine Learning provenant de Hugging Face et expose une API REST développée avec FastAPI.
+Le service utilise des modèles Hugging Face et expose une API REST.
 
 ---
 
-## Objectif du projet
+# Objectif du projet
 
 L'objectif est d'aider une équipe support à identifier rapidement :
 
 - les clients satisfaits ;
 - les clients mécontents ;
-- les situations nécessitant une intervention urgente.
+- les situations urgentes.
+
+L'analyse automatique permet de réduire le temps de traitement manuel des avis.
 
 ---
 
-## Technologies utilisées
+# Technologies utilisées
 
 - Python
 - FastAPI
@@ -41,68 +40,102 @@ L'objectif est d'aider une équipe support à identifier rapidement :
 - Pydantic
 - python-dotenv
 
-Modèle de sentiment utilisé :
+---
+
+# Modèles utilisés
+
+## Modèle d'analyse de sentiment
+
+Modèle :
 
 ```
-ac0hik/Sentiment_Analysis_French
+cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual
 ```
 
-Ce modèle est basé sur **CamemBERT** et permet de classifier des textes français selon trois catégories :
+Architecture :
+```
+XLM-RoBERTa
+```
+
+Ce modèle permet une classification de sentiment multilingue.
+
+Classes retournées :
 
 - positive
-- negative
 - neutral
+- negative
+
+Il supporte plusieurs langues dont le français et l'anglais.
 
 ---
 
-## Structure du projet
+## Modèle de détection d'urgence
+
+Modèle :
+
+```
+MoritzLaurer/mDeBERTa-v3-base-mnli-xnli
+```
+
+Architecture :
+
+```
+mDeBERTa-v3
+```
+
+Ce modèle utilise une approche **Zero-Shot Classification**.
+
+Il permet de détecter si un avis correspond à une situation urgente sans utiliser une liste fixe de mots-clés.
+
+Catégorie utilisée :
+
+```
+urgent
+```
+
+---
+
+# Structure du projet
 
 ```
 sentiment-api/
 │
 ├── app/
-│   ├── __init__.py
 │   ├── main.py          # API FastAPI
-│   ├── model.py         # Chargement et utilisation du modèle IA
-│   └── schemas.py       # Modèles de validation des données
+│   ├── model.py         # Chargement et utilisation des modèles
+│   └── schemas.py       # Validation des données
 │
-├── models_evaluation.md # Comparaison des modèles Hugging Face
-├── requirements.txt     # Dépendances Python
-├── README.md            # Documentation du projet
-├── .env.example         # Exemple des variables d'environnement
-└── tests/               # Tests du projet
+├── models_evaluation.md # Comparaison des modèles
+├── requirements.txt
+├── README.md
+├── .env.example
+└── tests/
 ```
 
 ---
 
 # Installation
 
-## 1. Cloner le projet
+## Cloner le projet
 
 ```bash
 git clone <url-du-repo>
 cd sentiment-api
 ```
 
----
-
-## 2. Créer un environnement virtuel
-
-Linux :
+## Créer un environnement virtuel
 
 ```bash
 python3 -m venv .venv
 ```
 
-Activer l'environnement virtuel :
+Activation :
 
 ```bash
 source .venv/bin/activate
 ```
 
----
-
-## 3. Installer les dépendances
+## Installer les dépendances
 
 ```bash
 pip install -r requirements.txt
@@ -112,17 +145,15 @@ pip install -r requirements.txt
 
 # Variables d'environnement
 
-Le projet utilise un token Hugging Face pour l'authentification auprès du Hub.
-
-Créer un fichier `.env` à la racine du projet :
+Créer un fichier `.env` à la racine :
 
 ```env
 HF_TOKEN=votre_token_huggingface
 ```
 
-Le fichier `.env` contient des informations sensibles et ne doit jamais être envoyé sur GitHub.
+Le fichier `.env` ne doit jamais être envoyé sur GitHub.
 
-Un fichier `.env.example` est fourni comme modèle :
+Un fichier `.env.example` est fourni :
 
 ```env
 HF_TOKEN=
@@ -130,57 +161,48 @@ HF_TOKEN=
 
 ---
 
-# Lancement de l'application
+# Lancer l'application
 
-Démarrer le serveur FastAPI :
+Démarrer le serveur :
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-L'API sera accessible à l'adresse :
+L'API est disponible sur :
 
 ```
 http://127.0.0.1:8000
 ```
 
----
-
-# Documentation API
-
-FastAPI fournit une interface Swagger automatique :
+Documentation Swagger :
 
 ```
 http://127.0.0.1:8000/docs
 ```
 
-Elle permet de tester les endpoints directement depuis le navigateur.
-
 ---
 
-# Endpoint disponible
+# Endpoint API
 
-## POST `/analyze-review`
+## POST /analyze-review
 
-Analyse un avis client et retourne son sentiment ainsi qu'un indicateur d'urgence.
+Analyse un avis client.
 
----
-
-## Exemple de requête
+### Exemple de requête
 
 ```json
 {
-  "text": "Le produit est excellent, je recommande"
+  "text": "Le produit est excellent, je recommande."
 }
 ```
 
----
-
-## Exemple de réponse
+### Exemple de réponse
 
 ```json
 {
   "sentiment": "positive",
+  "score": 0.98,
   "is_urgent": false
 }
 ```
@@ -189,86 +211,66 @@ Analyse un avis client et retourne son sentiment ainsi qu'un indicateur d'urgenc
 
 # Exemple d'avis urgent
 
-## Requête
+Requête :
 
 ```json
 {
-  "text": "Je suis victime d'une arnaque, je vais porter plainte"
+  "text": "Je veux un remboursement immédiat sinon je porte plainte."
 }
 ```
 
-## Réponse
+Réponse :
 
 ```json
 {
   "sentiment": "negative",
+  "score": 0.99,
   "is_urgent": true
 }
 ```
 
----
+# Sécurité et robustesse
 
-# Fonctionnement interne
+Le projet applique plusieurs bonnes pratiques :
 
-Le modèle Hugging Face est chargé une seule fois au démarrage de l'application.
-
-Architecture :
-
-```
-Client
-  |
-  | POST /analyze-review
-  |
-  ▼
-FastAPI
-  |
-  ▼
-Validation Pydantic
-  |
-  ▼
-Modèle CamemBERT
-  |
-  ▼
-Analyse du sentiment
-  |
-  ▼
-Détection d'urgence
-  |
-  ▼
-Réponse JSON
-```
+- utilisation d'un fichier `.env` pour les secrets ;
+- validation des entrées avec Pydantic ;
+- limitation de la taille des textes ;
+- chargement unique des modèles ;
+- gestion des erreurs API.
 
 ---
 
 # Évaluation des modèles
 
-Deux modèles Hugging Face ont été étudiés :
-
-- `tabularisai/multilingual-sentiment-analysis`
-- `ac0hik/Sentiment_Analysis_French`
-
-La comparaison détaillée est disponible dans :
+La comparaison des modèles Hugging Face est disponible dans :
 
 ```
 models_evaluation.md
 ```
 
-Le modèle final choisi est :
+Modèle final sentiment :
 
 ```
-ac0hik/Sentiment_Analysis_French
+cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual
 ```
 
-car il est spécialisé dans l'analyse de sentiment en français et possède une licence compatible avec l'utilisation commerciale.
+Choisi pour :
+
+- son support multilingue ;
+- sa compatibilité avec les avis en français et anglais ;
+- son adaptation aux textes courts.
+
+Modèle final urgence :
+
+```
+MoritzLaurer/mDeBERTa-v3-base-mnli-xnli
+```
+
+Choisi pour :
+
+- son approche Zero-Shot ;
+- sa flexibilité ;
+- sa capacité à détecter les situations urgentes sans règles manuelles.
 
 ---
-
-# Améliorations possibles
-
-Quelques évolutions possibles :
-
-- ajouter davantage de règles de détection d'urgence ;
-- ajouter des tests automatisés ;
-- utiliser un modèle plus léger pour réduire la latence ;
-- ajouter un système de logs ;
-- déployer l'API avec Docker.

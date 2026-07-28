@@ -4,40 +4,63 @@ from transformers import pipeline
 
 load_dotenv()
 
-MODEL_NAME = "ac0hik/Sentiment_Analysis_French"
 HF_TOKEN = os.getenv("HF_TOKEN")
 
 
-classifier = pipeline(
+# ==========================
+# Modèle de sentiment
+# ==========================
+
+SENTIMENT_MODEL = "cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual"
+SENTIMENT_REVISION = "82107f4ccba672c9ab1eee538e727e462cad21de"
+
+sentiment_classifier = pipeline(
     "sentiment-analysis",
-    model=MODEL_NAME,
+    model=SENTIMENT_MODEL,
+    revision=SENTIMENT_REVISION,
     token=HF_TOKEN
 )
 
 
+# ==========================
+# Modèle de détection urgence
+# ==========================
+
+URGENCY_MODEL = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+URGENCY_REVISION = "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c"
+
+urgency_classifier = pipeline(
+    "zero-shot-classification",
+    model=URGENCY_MODEL,
+    revision=URGENCY_REVISION,
+    token=HF_TOKEN
+)
+
+
+# ==========================
+# Analyse sentiment
+# ==========================
+
 def predict_sentiment(text: str):
-    result = classifier(text)
+
+    result = sentiment_classifier(text)
 
     return result[0]
 
 
-URGENT_KEYWORDS = [
-    "arnaque",
-    "fraude",
-    "escroquerie",
-    "porter plainte",
-    "plainte",
-    "litige",
-    "remboursement urgent",
-    "avocat",
-]
-
+# ==========================
+# Détection urgence
+# ==========================
 
 def detect_urgency(text: str) -> bool:
-    text_lower = text.lower()
 
-    for keyword in URGENT_KEYWORDS:
-        if keyword in text_lower:
-            return True
+    result = urgency_classifier(
+        text,
+        candidate_labels=[
+            "urgent"
+        ]
+    )
 
-    return False
+    score = result["scores"][0]
+
+    return score > 0.7

@@ -10,4 +10,5 @@ class ReviewRequest(BaseModel):
 
 class ReviewResponse(BaseModel):
     sentiment: str
+    score: float
     is_urgent: bool
